@@ -1,6 +1,6 @@
 {
   "name": "@accord360/ui",
-  "version": "0.1.0",
+  "version": "0.4.0",
   "description": "Shared accessible React components and console themes for Accord360 applications",
   "type": "module",
   "packageManager": "pnpm@10.33.0",
@@ -10,7 +10,8 @@
   "files": [
     "dist",
     "README.md",
-    "THIRD_PARTY_NOTICES.md"
+    "THIRD_PARTY_NOTICES.md",
+    "LICENSE"
   ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -20,12 +21,12 @@
       "import": "./dist/index.js"
     },
     "./form": {
-      "types": "./dist/form.d.ts",
-      "import": "./dist/form.js"
+      "types": "./dist/components/form-binding.d.ts",
+      "import": "./dist/components/form-binding.js"
     },
     "./table": {
-      "types": "./dist/table.d.ts",
-      "import": "./dist/table.js"
+      "types": "./dist/components/data-table.d.ts",
+      "import": "./dist/components/data-table.js"
     },
     "./theme.css": "./dist/theme.css",
     "./package.json": "./package.json"
@@ -36,47 +37,46 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.gallery.json",
-    "test": "pnpm build && node --test tests/*.test.mjs",
+    "test": "pnpm build && vitest run",
     "prepack": "pnpm build",
     "pack:release": "pnpm pack --pack-destination artifacts",
     "storybook": "storybook dev -p 6006 --no-open",
     "build:storybook": "storybook build",
-    "check": "pnpm typecheck && pnpm test && pnpm build:storybook",
-    "verify:package": "pnpm pack:release && node scripts/verify-package.mjs"
+    "check": "pnpm typecheck && pnpm test && pnpm check:stories && pnpm build:storybook",
+    "verify:package": "pnpm pack:release && node scripts/verify-package.mjs",
+    "ui:add": "node scripts/add-ui.mjs",
+    "check:stories": "node scripts/check-stories.mjs",
+    "test:watch": "vitest"
   },
   "peerDependencies": {
-    "@tanstack/react-form": "^1.33.5",
-    "@tanstack/react-table": "^8.21.3",
     "react": "^18.2.0 || ^19.0.0",
     "react-dom": "^18.2.0 || ^19.0.0"
-  },
-  "peerDependenciesMeta": {
-    "@tanstack/react-form": {
-      "optional": true
-    },
-    "@tanstack/react-table": {
-      "optional": true
-    }
   },
   "devDependencies": {
     "@storybook/addon-a11y": "11.0.2",
     "@storybook/react-vite": "11.0.2",
-    "@tanstack/react-form": "1.33.5",
-    "@tanstack/react-table": "8.21.3",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.8",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "jsdom": "30.1.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "shadcn": "4.24.1",
     "storybook": "11.0.2",
     "typescript": "5.9.3",
-    "vite": "8.4.1"
+    "vite": "8.4.1",
+    "vitest": "5.0.5"
   },
   "dependencies": {
+    "@tanstack/react-form": "1.33.5",
+    "@tanstack/react-table": "8.21.3",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
+    "lucide-react": "1.60.0",
     "radix-ui": "1.8.2",
     "tailwind-merge": "3.7.3"
-  }
+  },
+  "license": "MIT"
 }

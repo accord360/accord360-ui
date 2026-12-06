@@ -1,11 +1,12 @@
-import test from 'node:test';
+// @vitest-environment node
+import {test} from 'vitest';
 import assert from 'node:assert/strict';
 import { createElement as h, act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { JSDOM } from 'jsdom';
 import { useReactTable, getCoreRowModel, getSortedRowModel, getPaginationRowModel } from '@tanstack/react-table';
-import { DataTable, TablePagination } from '../dist/table.js';
-import { useAppForm } from '../dist/form.js';
+import { DataTable, TablePagination } from '@accord360/ui/table';
+import { useAppForm } from '@accord360/ui/form';
 const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost' });
 globalThis.window = dom.window;
 globalThis.document = dom.window.document;

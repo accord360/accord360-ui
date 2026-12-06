@@ -1,0 +1,3 @@
+import type {Meta,StoryObj} from '@storybook/react-vite';import {TableCell} from '../../../components/ui/table.js';
+import {Table as Root,TableHeader as Header,TableBody as Body,TableFooter as Footer,TableRow as Row,TableHead as Head,TableCell as Cell,TableCaption as Caption} from '../../../components/ui/table.js';
+const meta:Meta<typeof TableCell>={title:'shadcn/TableCell',component:TableCell};export default meta;export const Default:StoryObj={render:()=>(<Root className="a360-table"><Caption>Connection states</Caption><Header><Row><Head scope="col">Connection</Head><Head scope="col">Status</Head></Row></Header><Body><Row><Cell>Primary</Cell><Cell>Connected</Cell></Row></Body><Footer><Row><Cell colSpan={2}>One connection</Cell></Row></Footer></Root>)};

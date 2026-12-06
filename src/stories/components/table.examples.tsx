@@ -1,0 +1,3 @@
+import {useReactTable,getCoreRowModel,getSortedRowModel,getPaginationRowModel} from '@tanstack/react-table';
+import {DataTable,TablePagination} from '../../components/data-table.js';
+export function TableExample({empty=false}:{empty?:boolean}){const table=useReactTable({data:empty?[]:[{name:'Primary'},{name:'Sandbox'},{name:'Regional'}],columns:[{accessorKey:'name',header:'Connection'}],getCoreRowModel:getCoreRowModel(),getSortedRowModel:getSortedRowModel(),getPaginationRowModel:getPaginationRowModel(),initialState:{pagination:{pageSize:2}}});return <><DataTable table={table} caption='Connections'/><TablePagination table={table}/></>;}

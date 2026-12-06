@@ -1,0 +1,3 @@
+import type {Meta,StoryObj} from '@storybook/react-vite';import {NativeSelectOption} from '../../../components/ui/native-select.js';
+import {NativeSelect as Root,NativeSelectOption as Option,NativeSelectOptGroup as Group} from '../../../components/ui/native-select.js';
+const meta:Meta<typeof NativeSelectOption>={title:'shadcn/NativeSelectOption',component:NativeSelectOption};export default meta;export const Default:StoryObj={render:()=>(<label>Registry native select<Root className="a360-control"><Group label="Regions"><Option value="one">Europe</Option><Option value="two">Asia</Option><Option disabled>Disabled option</Option></Group></Root></label>)};

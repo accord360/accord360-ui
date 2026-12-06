@@ -1,18 +1,12 @@
 # Third-party notices
 
-The button, input, label, and card primitives in `src/primitives/shadcn.tsx`
-are adapted from shadcn/ui's official new-york-v4 registry, retrieved 2026-12-05:
+Canonical registry primitives in `src/components/ui/` were installed using the official shadcn 4.24.1 CLI:
 
-- https://ui.shadcn.com/r/styles/new-york-v4/button.json
-- https://ui.shadcn.com/r/styles/new-york-v4/input.json
-- https://ui.shadcn.com/r/styles/new-york-v4/label.json
-- https://ui.shadcn.com/r/styles/new-york-v4/card.json
+```sh
+shadcn add button input label card badge tabs popover radio-group --yes --overwrite
+```
 
-The original registry JSON is retained in `reference/shadcn/`. Changes map utility
-classes to scoped Accord360 CSS, retain native and Radix primitives and data-slot
-composition, retain the CVA variant pattern, and add forwarded refs. The public
-wrappers add field relationships, loading behavior, and application-neutral APIs.
-The CSS uses Accord360 tokens and requires no Tailwind build in consumers.
+Sources: https://github.com/shadcn-ui/ui and https://ui.shadcn.com/docs/cli. Registry utility imports are normalized for this NodeNext library. Public prop/token adapters and custom compositions live separately in `src/components/`. The superseded aggregate and redundant code snapshots were removed. Portable scoped CSS uses Accord360 tokens; no registry coverage is claimed for app-specific compositions.
 
 Upstream license follows:
 
