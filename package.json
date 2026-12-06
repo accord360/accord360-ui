@@ -1,6 +1,6 @@
 {
   "name": "@accord360/ui",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Shared accessible React components and console themes for Accord360 applications",
   "type": "module",
   "packageManager": "pnpm@10.33.0",

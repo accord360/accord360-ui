@@ -50,7 +50,8 @@ export const AppearancePicker = forwardRef<
         data-accord-palette={palette}
         style={paletteStyle(selected)}
         sideOffset={8}
-        align="end"
+        align="center"
+        collisionPadding={12}
         aria-label={title}
       >
         <p className="a360-theme-title">{title}</p>
