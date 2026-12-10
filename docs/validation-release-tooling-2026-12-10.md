@@ -92,3 +92,12 @@ Both Chromium checks passed all 311 stories and their interaction/accessibility,
 locale/time-zone and no-JavaScript language scenarios. Workflow lint and diff
 checks also passed. No release/tag/package operation was performed by these
 local checks; the repaired main run is verified separately after pushing.
+
+The next live run ([48551223983](https://github.com/accord360/accord360-ui/actions/runs/48551223983))
+passed typecheck and every package/Storybook gate, including the broad browser
+suite. It exposed a second portability issue in the focused language check:
+screenshot paths assumed macOS's `/private/tmp`, which is absent on the Linux
+runner. All three paths now use `join(tmpdir(), ...)`, matching the broad browser
+script. The focused browser check passed with `TMPDIR` set to a new directory,
+and both expected screenshots were verified there. Script syntax, workflow lint
+and diff checks passed; no other machine-specific paths remain in the scripts.

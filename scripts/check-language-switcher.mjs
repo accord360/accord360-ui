@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { resolve, extname, sep } from 'node:path';
+import { resolve, extname, sep, join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { chromium, expect } from '@playwright/test';
@@ -65,7 +66,7 @@ try {
   assert.ok(Math.abs(selectBounds.x + selectBounds.width - chevronBounds.x - chevronBounds.width - 12) < 1);
   assert.equal(await select.evaluate(element => getComputedStyle(element).paddingRight), '36px');
   await select.blur();
-  await page.screenshot({path:'/private/tmp/accord360-language-switcher.png'});
+  await page.screenshot({path:join(tmpdir(), 'accord360-language-switcher.png')});
   await expect(page.getByRole('button', {name:'Change language'})).toHaveCount(0);
   await page.goto(base + '/iframe.html?id=accord360-languageswitcher--narrow-and-localized&viewMode=story');
   const narrow = page.getByRole('combobox', {name:'भाषा चुनें'});
@@ -91,7 +92,7 @@ try {
   assert.equal(submitted.get('return_to'), '/signup');
   await page.goto(base + '/iframe.html?id=accord360-languageswitcher--dark-hindi&viewMode=story');
   await expect(page.getByRole('combobox', {name:'भाषा',exact:true})).toHaveValue('hi');
-  await page.screenshot({path:'/private/tmp/accord360-language-switcher-dark.png'});
+  await page.screenshot({path:join(tmpdir(), 'accord360-language-switcher-dark.png')});
   if (process.env.REFERENCE_URL) {
     const reference = await browser.newPage({viewport:{width:1280,height:800}});
     await reference.context().addCookies([
@@ -99,7 +100,7 @@ try {
       {name:'auth360_appearance',value:'dark.emerald',url:process.env.REFERENCE_URL},
     ]);
     await reference.goto(process.env.REFERENCE_URL);
-    await reference.screenshot({path:'/private/tmp/accord360-language-reference.png'});
+    await reference.screenshot({path:join(tmpdir(), 'accord360-language-reference.png')});
   }
   console.log('Language selector browser checks passed: keyboard, controlled updates, one chevron, mobile bounds and no-JavaScript form submission.');
 } finally {
