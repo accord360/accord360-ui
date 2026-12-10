@@ -190,9 +190,11 @@ and CHANGELOG.md for review; it does not publish. Development/release tooling us
 Node 24 and the pinned pnpm version. The library's consumer Node requirement is
 unchanged.
 
-GitHub Actions validates pull requests and `main`. Publishing a matching
-`v<version>` GitHub Release runs the same validation, then publishes its verified
-archive to GitHub Packages with the built-in `GITHUB_TOKEN`. No personal package
+GitHub Actions validates pull requests and `main`. Push a new `v<version>` tag,
+or run **Publish shared UI to GitHub Packages** manually with an existing tag.
+Both validate the exact tagged commit before publishing its verified archive to
+GitHub Packages with the built-in `GITHUB_TOKEN`; a GitHub Release is optional.
+The existing Release-published trigger is also supported. No personal package
 write token is needed. See the [maintainer release recipe](docs/releasing.md)
-for version preparation, drafting/reviewing a Release, registry authentication,
+for version preparation, manual/tag publication, registry authentication,
 prereleases and failure recovery.

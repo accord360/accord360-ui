@@ -101,3 +101,34 @@ runner. All three paths now use `join(tmpdir(), ...)`, matching the broad browse
 script. The focused browser check passed with `TMPDIR` set to a new directory,
 and both expected screenshots were verified there. Script syntax, workflow lint
 and diff checks passed; no other machine-specific paths remain in the scripts.
+
+## Authorized v0.5.0 publication and tag/manual workflow follow-up
+
+Following explicit conditional publication authorization, an isolated temporary
+branch ran a read-only diagnostic using the newly available organization secret.
+The credentialed step had no checkout, dependencies or third-party Actions and
+sent only GET requests to GitHub's API and `npm.pkg.github.com`, without logging
+the credential. It verified an organization-owner identity with package-read
+scope, enumerated the organization packages and confirmed the version absent.
+See [the preflight](https://github.com/accord360/accord360-ui/actions/runs/48558160093).
+
+The existing draft was then published at its unchanged approved commit
+`56d1c7ba26ac73b161331894f674b3298611615a`. The
+[publication workflow](https://github.com/accord360/accord360-ui/actions/runs/48558334714)
+passed validation, publication to GitHub Packages, registry integrity and fresh
+pnpm/npm consumer verification. A second
+[independent read-only check](https://github.com/accord360/accord360-ui/actions/runs/48559290708)
+confirmed `@accord360/ui@0.5.0` present in `npm.pkg.github.com` with private
+visibility and the matching reported SHA-512 archive integrity. No npmjs.com
+publication, alternate version, tag move or consumer migration was performed.
+
+The subsequent workflow update supports manual runs for existing version tags,
+new version-tag pushes and the legacy Release-published event. Candidate checkout
+and provenance come from GitHub's peeled tag commit, independently of a dispatch
+branch SHA. Tests cover lightweight/annotated tags, no-Release manual/tag routes,
+missing/invalid tags, moved event refs, main ancestry, package/version mismatch,
+legacy draft/Release metadata, prerelease classification and absent/identical/
+conflicting registry archives. Local typecheck, all 63 tests, Changesets status,
+211 canonical stories and Storybook build passed. Workflow syntax/expression
+lint and an actual read-only resolution of `v0.5.0` also passed. No manual
+publication dispatch or test tag was used to validate the workflow change.

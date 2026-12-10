@@ -1,37 +1,84 @@
 name: Publish shared UI to GitHub Packages
 
 on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing SemVer tag to publish, such as v0.5.0
+        required: true
+        type: string
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
   release:
     types: [published]
 
 permissions:
   contents: read
 
-# Serialize stable and prerelease publications without cancelling a running one.
+# All entry points for the same tag share a lock; never cancel publication.
 concurrency:
-  group: shared-ui-github-packages
+  group: shared-ui-github-packages-${{ github.event.release.tag_name || inputs.release_tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
+  resolve:
+    if: github.repository == 'accord360/accord360-ui' && (github.event_name != 'push' || (github.event.created && !github.event.deleted && !github.event.forced))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      release-tag: ${{ steps.target.outputs.release_tag }}
+      release-commit: ${{ steps.target.outputs.release_commit }}
+      release-prerelease: ${{ steps.target.outputs.release_prerelease }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Resolve the exact tag and validate its GitHub metadata
+        id: target
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag || github.ref_name }}
+          RELEASE_EVENT: ${{ github.event_name }}
+          EXPECTED_COMMIT: ${{ github.event_name != 'workflow_dispatch' && github.sha || '' }}
+          EVENT_RELEASE_ID: ${{ github.event.release.id }}
+        run: node scripts/resolve-publish-target.mjs
+
   validate:
-    if: github.repository == 'accord360/accord360-ui'
+    needs: resolve
     uses: ./.github/workflows/ci.yml
     permissions:
       contents: read
+    with:
+      release-tag: ${{ needs.resolve.outputs.release-tag }}
+      release-commit: ${{ needs.resolve.outputs.release-commit }}
+      release-prerelease: ${{ needs.resolve.outputs.release-prerelease }}
 
   publish:
-    needs: validate
+    needs: [resolve, validate]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
       packages: write
     env:
-      RELEASE_TAG: ${{ github.event.release.tag_name }}
-      RELEASE_PRERELEASE: ${{ github.event.release.prerelease }}
+      RELEASE_TAG: ${{ needs.resolve.outputs.release-tag }}
+      RELEASE_PRERELEASE: ${{ needs.resolve.outputs.release-prerelease }}
     steps:
+      # Preserve this workflow revision's retry guard, including for older tags.
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - name: Preserve publication guard outside the candidate checkout
+        run: cp scripts/check-publication-state.mjs "$RUNNER_TEMP/check-publication-state.mjs"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ needs.resolve.outputs.release-commit }}
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -49,11 +96,13 @@ jobs:
       - name: Verify release commit and downloaded archive
         id: archive
         run: node scripts/release-package.mjs verify
-      - name: Require an unused package version
-        run: node scripts/release-package.mjs available
+      - name: Check for a new or already verified package version
+        id: state
+        run: node "$RUNNER_TEMP/check-publication-state.mjs"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish the tested archive without rebuilding it
+        if: steps.state.outputs.publish_required == 'true'
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ARCHIVE: ${{ steps.archive.outputs.archive }}

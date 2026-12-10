@@ -1,9 +1,11 @@
 # Maintaining and releasing @accord360/ui
 
-Changesets prepares versions and CHANGELOG.md. A maintainer drafts and reviews
-a GitHub Release for an approved commit already merged into `main`. Publishing
-that Release starts GitHub Actions, which validates and publishes the exact
-tested archive to GitHub Packages. A draft does not publish a package.
+Changesets prepares versions and CHANGELOG.md. Publish to GitHub Packages by
+pushing a new version tag or manually running the publishing workflow for an
+existing tag. Neither path requires a GitHub Release. Every path validates the
+exact tagged commit, which must already be reachable from `main`, and publishes
+the tested archive. The Release-published trigger remains available for existing
+maintainer workflows; saving a draft alone does not publish a package.
 
 ## Record and prepare changes
 
@@ -35,21 +37,70 @@ The configuration disables automatic commits and GitHub changelog integration.
 No Changesets GitHub App or release/publish action is installed. Its default
 `access: restricted` is unused here; GitHub package visibility is managed in
 package settings. Do not use `changeset publish` or `changeset git-tag` for this
-repository. Publication stays on the GitHub Release path below.
+repository. Publication stays in the GitHub Actions workflow described below.
 [Changesets versioning documentation](https://changesets.dev/guide/versioning-and-publishing),
 [configuration documentation](https://changesets.dev/guide/config).
 
-## Draft, review and publish the GitHub Release
+## Publish a new version tag
+
+After the prepared version/changelog commit is reviewed, merged into `main` and
+passes CI, use a clean checkout of that approved commit. Fetch `origin/main` and
+tags, confirm the version is unused, and create a new tag only once:
+
+```sh
+VERSION="$(node -p 'JSON.parse(require("fs").readFileSync("package.json", "utf8")).version')"
+RELEASE_COMMIT="$(git rev-parse HEAD)"
+git merge-base --is-ancestor "$RELEASE_COMMIT" origin/main
+git tag -a "v${VERSION}" "$RELEASE_COMMIT" -m "@accord360/ui ${VERSION}"
+git push origin "refs/tags/v${VERSION}"
+```
+
+Pushing a new matching `v` tag starts **Publish shared UI to GitHub Packages**.
+The filter accepts version-shaped tags; authoritative tag/package validation
+then requires valid SemVer without build metadata. Existing-tag updates, forced
+updates and deleted-tag events do not publish. Never move/recreate a published
+tag or reuse a version for different bytes. These are maintainer instructions;
+no test tag is needed to validate workflow changes.
+
+## Manually publish an existing version tag
+
+In Actions, select **Publish shared UI to GitHub Packages**, choose **Run
+workflow**, select `main` for the workflow definition, and enter the required
+`release_tag`, such as `v0.5.1`. The equivalent CLI command is:
+
+```sh
+gh workflow run publish.yml --repo accord360/accord360-ui --ref main \
+  -f release_tag="v0.5.1"
+```
+
+Choose an actual existing approved tag; this command can publish a package and
+is not a harmless test. The dispatch branch selects only the workflow/tooling.
+GitHub's tag ref (including annotated-tag peeling) selects the candidate's code,
+package version, validation checkout, archive and source provenance. A missing
+tag, package/tag mismatch, invalid SemVer or commit outside `main` stops the run.
+No GitHub Release needs to exist. SemVer prereleases use the `next` npm tag;
+stable versions use `latest`.
+
+Manual, tag-push and compatible Release-published events use the same per-tag
+concurrency lock. If a package version already has exactly the verified archive's
+integrity, uploading is skipped and registry/consumer checks run again. Different
+bytes at an existing version fail without any overwrite. The workflow never
+creates or modifies a tag, version, Release or package visibility.
+[GitHub CLI manual workflow reference](https://cli.github.com/manual/gh_workflow_run).
+
+## Optional: draft, review and publish a GitHub Release
 
 Use a clean checkout of the approved merged release commit, with its matching
-version and changelog. The commands below are a maintainer recipe, not commands
-executed by the setup process. GitHub CLI needs normal repository Release
+version and changelog. The commands below are a maintainer recipe. GitHub CLI
+needs normal repository Release
 management permission; it does not need a personal package-write token.
 
 1. Fetch `origin/main` and tags. Confirm the selected full commit SHA is reachable
-   from `origin/main`, CI is green, and its package version is unused in GitHub
-   Packages. A local version check requires a classic `read:packages` token
-   configured as described below. Do not reuse an existing published version.
+   from `origin/main` and CI is green. For a new version, confirm it is unused in
+   GitHub Packages. If adding release notes for an already published tag, verify
+   its existing archive matches the approved version; the workflow skips an
+   identical upload. A local version check requires a classic `read:packages`
+   token configured below. Never reuse a version for different bytes.
 2. Put the new version's reviewed changelog section in a notes file outside the
    package checkout, for example `/tmp/accord360-release-notes.md`. From the
    checkout of that approved commit, draft the release:
@@ -96,9 +147,14 @@ CLI flags checked against the official
 ## What Actions validates and publishes
 
 `.github/workflows/ci.yml` runs on pull requests and pushes to `main`, and is
-reused by `.github/workflows/publish.yml` for `release: published` events. All
-external Actions are pinned to full commit revisions. There is no publishing
-trigger on ordinary pushes, tags, pull requests or a manual workflow dispatch.
+reused by `.github/workflows/publish.yml` for new version-tag pushes, manual
+dispatches and `release: published` events. Ordinary branch pushes and pull
+requests never publish. All external Actions are pinned to full revisions.
+The resolver uses GitHub's API to read the tag and its package.json at the exact
+commit, verifies main ancestry and derives prerelease classification from
+SemVer. The legacy Release event additionally verifies published Release
+metadata and event identity. The workflow never trusts the dispatch branch SHA
+or a Release's branch-valued `target_commitish` as the package source commit.
 
 The validation job has only `contents: read`. It checks Changesets status,
 typechecks, all tests, canonical stories, production Storybook, clean pnpm/npm
@@ -110,9 +166,10 @@ SHA-512 integrity, source commit, version, tag, tool versions and run URL.
 The archive, manifest and checksum file are retained as an Actions artifact for
 30 days. The publishing job downloads the exact artifact ID produced by its
 validation job, rechecks the release tag, source commit, `origin/main` ancestry
-and archive contents/checksums, and requires an unused version. It publishes
-the `.tgz` directly with lifecycle scripts disabled, so it does not rebuild.
-Publication is serialized. The registry archive's integrity must then match,
+and archive contents/checksums. An absent version is published; an identical
+existing archive skips upload; conflicting existing bytes stop the run. It
+publishes the `.tgz` directly with lifecycle scripts disabled, so it does not
+rebuild. Publication is serialized per tag. The registry integrity must match,
 and clean pnpm/npm consumers repeat declaration, export, SSR, CSS and offline
 reinstall checks against the exact registry version.
 
@@ -121,7 +178,8 @@ Registry authentication is supplied through `NODE_AUTH_TOKEN` from the built-in
 `secrets.GITHUB_TOKEN`, only on the steps that need it. No personal write token,
 `contents: write`, Changesets App or automatic release-creation permission is
 needed. The existing `GH_PACKAGE_READ_WRITE` secret is not referenced or managed
-by these workflows.
+by the permanent publishing workflows. It may be used separately for an
+explicitly authorized, isolated read-only package-access diagnostic.
 [GitHub publishing guidance](https://docs.github.com/en/actions/tutorials/publish-packages/publish-nodejs-packages).
 
 ## Registry configuration and remaining GitHub setup
@@ -160,14 +218,14 @@ in Actions and do not automatically attach assets to a Release.
 
 ## Failures and recovery
 
-If validation fails, publication does not start. Fix the source/preparation in a
+If validation fails, publication does not start. Fix source/preparation in a
 new reviewed commit; do not move a published tag. If publication or a later
 registry check fails, inspect the registry version and Actions artifact manifest
-before retrying. An existing version causes the availability gate to stop a
-rerun, including when an earlier publication succeeded but its consumer check
-failed. Compare the existing integrity and finish verification separately,
-or prepare a new patch version. Do not overwrite/delete versions as a retry
-strategy. Consumers can return to their previous exact dependency and lockfile.
+before retrying. A manual rerun for the original tag repeats full validation;
+if the exact archive is already published it skips upload and repeats registry
+and consumer verification. If bytes differ, prepare a new version rather than
+overwriting/deleting an existing version. Consumers can return to their previous
+exact dependency and lockfile.
 
 The original local tarball workflow (`pnpm verify:package`, `pnpm pack:release`)
 still works. Metadata or changelog edits change archive checksums even when the
