@@ -2,6 +2,13 @@
   "name": "@accord360/ui",
   "version": "0.5.0",
   "description": "Shared accessible React components and console themes for Accord360 applications",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/accord360/accord360-ui.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "type": "module",
   "packageManager": "pnpm@10.33.0",
   "engines": {
@@ -10,6 +17,7 @@
   "files": [
     "dist",
     "README.md",
+    "CHANGELOG.md",
     "THIRD_PARTY_NOTICES.md",
     "LICENSE",
     "docs/auth360-component-coverage.md",
@@ -57,6 +65,9 @@
     "**/*.css"
   ],
   "scripts": {
+    "changeset": "changeset",
+    "changeset:status": "changeset status",
+    "version:packages": "changeset version",
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.gallery.json",
     "test": "pnpm build && vitest run",
@@ -76,6 +87,7 @@
     "react-dom": "^18.2.0 || ^19.0.0"
   },
   "devDependencies": {
+    "@changesets/cli": "3.1.0",
     "@playwright/test": "1.64.1",
     "@storybook/addon-a11y": "11.0.2",
     "@storybook/react-vite": "11.0.2",

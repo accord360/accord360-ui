@@ -181,3 +181,18 @@ preserves date-only values across zones. Stored/API values and durations are
 unchanged. See [internationalization and browser time](docs/internationalization.md)
 for the catalog, native password labels, formatting helpers, SSR behavior and
 verification.
+
+## Maintaining releases
+
+Use `pnpm changeset` to record a consumer-facing change and `pnpm changeset:status`
+to inspect pending bumps. `pnpm version:packages` prepares the next package version
+and CHANGELOG.md for review; it does not publish. Development/release tooling uses
+Node 24 and the pinned pnpm version. The library's consumer Node requirement is
+unchanged.
+
+GitHub Actions validates pull requests and `main`. Publishing a matching
+`v<version>` GitHub Release runs the same validation, then publishes its verified
+archive to GitHub Packages with the built-in `GITHUB_TOKEN`. No personal package
+write token is needed. See the [maintainer release recipe](docs/releasing.md)
+for version preparation, drafting/reviewing a Release, registry authentication,
+prereleases and failure recovery.

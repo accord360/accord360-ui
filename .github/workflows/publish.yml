@@ -1,0 +1,68 @@
+name: Publish shared UI to GitHub Packages
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+# Serialize stable and prerelease publications without cancelling a running one.
+concurrency:
+  group: shared-ui-github-packages
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.repository == 'accord360/accord360-ui'
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  publish:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name }}
+      RELEASE_PRERELEASE: ${{ github.event.release.prerelease }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+          registry-url: https://npm.pkg.github.com
+          scope: '@accord360'
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.validate.outputs.artifact-id }}
+          path: artifacts
+          digest-mismatch: error
+      - name: Verify release commit and downloaded archive
+        id: archive
+        run: node scripts/release-package.mjs verify
+      - name: Require an unused package version
+        run: node scripts/release-package.mjs available
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish the tested archive without rebuilding it
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ARCHIVE: ${{ steps.archive.outputs.archive }}
+          DIST_TAG: ${{ steps.archive.outputs.dist_tag }}
+        run: npm publish "./$ARCHIVE" --tag "$DIST_TAG" --ignore-scripts --registry=https://npm.pkg.github.com
+      - name: Verify registry integrity and clean consumers
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERIFY_REGISTRY_VERSION: ${{ steps.archive.outputs.version }}
+        run: |
+          node scripts/release-package.mjs registry
+          node scripts/verify-package.mjs

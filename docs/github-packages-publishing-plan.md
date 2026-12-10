@@ -3,6 +3,13 @@
 Prepared 2026-12-10. This is a proposal only. It adds no publishing workflow,
 registry configuration or consumer migration.
 
+Implementation update (2026-12-10): local workflow, package metadata and scope
+routing changes now implement the Shared UI portion of this proposal, with
+Changesets for version/changelog preparation. See [the maintainer release
+recipe](releasing.md). The verified starting point below is historical context;
+no push, live workflow run, Release creation, publication or consumer migration
+has been performed as part of this setup.
+
 ## Verified starting point
 
 - GitHub repository: [accord360/accord360-ui](https://github.com/accord360/accord360-ui),

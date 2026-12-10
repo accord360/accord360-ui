@@ -1,0 +1,72 @@
+# Release tooling validation — 2026-12-10
+
+Implemented locally from the GitHub Packages plan. No package publication,
+GitHub Release, push, Auth360 migration or secret modification was performed.
+The package remains `@accord360/ui@0.5.0`; public exports, runtime dependencies,
+peer requirements and the consumer Node engine are unchanged.
+
+## Package and browser checks
+
+- `pnpm install --frozen-lockfile --ignore-scripts --offline` — passed.
+- `pnpm typecheck` — passed.
+- `pnpm test` — 58 tests passed across eight files. Release tests cover invalid
+  version/tag/prerelease combinations, wrong tag commits, main ancestry, missing
+  exports/licenses, unexpected archive files, altered bytes, manifest/source
+  mismatches, and registry authentication/network/response failures.
+- `pnpm check:stories` — 211 canonical story files verified.
+- `pnpm build:storybook` — passed, with dependency `use client` bundling warnings.
+- `pnpm verify:package` — passed clean pnpm/npm consumers, declarations, SSR,
+  exports, CSS, offline reinstalls and license/guide contents. Network access was
+  used for clean dependency downloads. npm emitted environment-config warnings.
+- Both browser scripts — passed all 311 Storybook stories and representative
+  keyboard/focus, clipboard, password, async-save, palette/mode, mobile,
+  reduced-motion, WCAG A/AA, RTL, time-zone and no-JavaScript language checks.
+
+## Workflow and archive checks
+
+- Official `actionlint` v1.7.12, downloaded with its archive checksum verified,
+  passed both workflows. ShellCheck was not enabled in this local validation.
+- `npm publish ./artifacts/accord360-ui-0.5.0.tgz --dry-run --ignore-scripts
+  --registry=https://npm.pkg.github.com` — passed; npm explicitly reported a dry
+  run and did not send the package. The rehearsal caught and corrected npm's
+  interpretation of an archive path lacking the leading `./` as a Git source.
+- Manifest recording inspected all 143 packed files and all export targets.
+  A temporary Git repository rehearsed the actual archive's record/verify
+  handoff, tag/main checks and GitHub step outputs without registry publication.
+- The current locally generated archive SHA-256 is
+  `63ece3076d7d75e8d8f68cfa50232ec6f6dddef69bc11ec75bc9e159b278468d`.
+  Its metadata/README differ from the earlier consumer artifact. It was not
+  copied to Auth360; historical checksums and vendor provenance stay intact.
+- `git diff --check` — passed for tracked edits; added text files were also
+  checked for trailing whitespace and extra blank lines at EOF.
+
+## Changesets checks
+
+- Installed exact `@changesets/cli@3.1.0` as a development dependency and
+  initialized the CLI's config, with no automatic commits or GitHub integration.
+- `pnpm changeset:status` — passed, with no package bumps pending. An empty
+  tooling changeset records this setup without bumping the current version.
+- In a temporary repository, the installed CLI applied a patch changeset to
+  a copy, generated `0.5.1` and its CHANGELOG.md, then passed prepared-release
+  status against `origin/main`. The real package.json stayed byte-for-byte
+  unchanged by that rehearsal.
+- A committed empty changeset also passed the workflow's
+  `status --since=origin/main` comparison in a temporary repository. This form
+  examines committed changeset paths, so it does not see this checkout's new
+  changeset until committed; the ordinary local status command does see it.
+
+## GitHub-only validation remaining
+
+After these changes are reviewed and merged, verify organization Actions/package
+creation policy, allowed pinned Actions, repository linkage and permissions of
+any existing package, package visibility and first-version availability. A real
+release must confirm the built-in GITHUB_TOKEN can publish and that the registry
+integrity and registry-backed pnpm/npm consumer checks succeed. Those steps
+cannot be claimed from local dry runs. The post-publication registry mode is
+implemented but was not run against a real published version.
+
+The workflows use the built-in GITHUB_TOKEN; `GH_PACKAGE_READ_WRITE` was neither
+referenced nor inspected. No personal package write token is needed. Local
+registry reads/installations require a classic read:packages token supplied
+outside the repository. Generated builds, tarballs and local test logs stay
+ignored. The existing planning and validation notes remain as historical records.
