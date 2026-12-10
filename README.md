@@ -85,3 +85,99 @@ import {ThemeRoot, ModeSwitcher, ThemeSwitcher, defaultPalettes} from '@accord36
 ```
 
 ThemeSwitcher now has the requested palette semantics. The old native mode-selector implementation, export and story were removed at the user's direction. Providers/hooks are non-visual code; NavGroup remains a semantic navigation grouping that hosts registry-backed NavItem links, with no artificial interactive primitive. Other custom controls use canonical registry constituents: button/card/badge adapters, semantic fields/native selects, tables, popover/radio mode and palette pickers, navigation links, page-header parts and the console menu button.
+
+## Auth360 component review (0.5.0)
+
+Start Storybook with `pnpm storybook` and open
+[Review → Shared components](http://localhost:6006/?path=/story/review-shared-components--overview).
+The review gallery groups forms, feedback/actions and navigation/layout, with
+light/dark and Emerald/Indigo/Amber/Slate previews. Every canonical component has
+an individual story in the mirrored tree.
+
+The [complete Auth360 source inventory and adoption mapping](docs/auth360-component-coverage.md)
+records existing equivalents, new controls, API differences and host-owned
+behavior. New generic compositions include CopyValue, SecretInput,
+LabeledTextField, ChoiceField, BooleanField, SelectionForm, FormFailure,
+ActionDialog, DetailActionDialog, SectionPanel, ContextSwitcher,
+ConsoleBreadcrumb, SidebarAccount and ProviderButton. Scoped Sidebar and Toaster
+adapters preserve portal appearance. Raw registry additions cover dialogs,
+menus, rich selects, checkboxes, textarea, breadcrumbs, avatars, sheets, tooltips,
+resizable panels, scrolling, pagination, loading and sidebar primitives.
+
+No Auth360 import was migrated. Native secret fields also have a server-safe
+`@accord360/ui/secret-input` entry. Existing Button, Select, TextField, Panel,
+ConsoleShell and form/table compatibility exports retain their APIs.
+
+For repeatable browser review, serve `storybook-static` locally after
+`pnpm build:storybook`, then run `pnpm check:storybook:browser` (Chromium required;
+install it with `pnpm exec playwright install chromium` when needed).
+`STORYBOOK_URL` can select another local Storybook address. This renders every
+story and checks representative keyboard, focus, clipboard, password, async save,
+appearance, mobile and WCAG A/AA behavior.
+
+## Languages, direction and local time
+
+`LanguageSwitcher` is the shared native language control. Import it from
+`@accord360/ui`, or use the server-safe `@accord360/ui/language-switcher` entry
+for hosted documents. Import `@accord360/ui/theme.css` and render inside an
+`a360-root` theme scope (normally `ThemeRoot`). It composes the registry
+NativeSelect with an external muted translate icon and one chevron, matching
+the platform homepage pattern. The 36px-high outlined select reserves 36px for
+its chevron with a 12px inset, and stays within narrow containers.
+
+```tsx
+<LanguageSwitcher
+  label="Language"
+  value={locale}
+  options={languages.map(language => ({
+    value: language.code, label: language.nativeName, lang: language.code,
+  }))}
+  onValueChange={switchLocale}
+/>
+```
+
+`label` is the localized accessible name; `value` is host-controlled. Options
+accept `value`, `label`, optional `lang`, `dir` and `disabled`. Native select
+attributes such as `id`, `name`, `form`, `disabled`, `dir`, `aria-describedby`,
+and data attributes pass through; `className` styles the select. The host owns
+catalogs, navigation, validation, persistence and loading/error feedback.
+No provider or browser storage is required by the control.
+
+For static hosted HTML, put the same component in a host-owned form:
+
+```tsx
+<form action="/locale" method="post" data-locale-auto-submit>
+  {/* Host-owned CSRF and return-path fields go here. */}
+  <LanguageSwitcher label={languageLabel} name="locale" value={locale}
+    options={languageOptions} fallbackLabel={changeLanguageLabel} />
+</form>
+```
+
+The server renders the selected option. `fallbackLabel` adds a `noscript`
+submit button; it also respects an explicit `form` id and disabled state.
+Hosts can attach a change listener to `select[data-language-select]` and call
+its form's `requestSubmit()` in non-hydrated documents. Hydrated consumers use
+`onValueChange(value)` instead. The library ships no auto-submit script or
+application-specific preference logic. A hosted form must accept the submitted
+locale and preserve the other host-owned fields. Do not nest this form in a
+credential form.
+
+Build a local artifact with `pnpm verify:package` (or `pnpm pack:release` after
+verification): `artifacts/accord360-ui-0.5.0.tgz`. Refresh the consumer's existing
+versioned tarball dependency and lockfile using its normal importer. No source
+alias, copied control, or publication is needed.
+After building Storybook, `node scripts/check-language-switcher.mjs` runs focused
+browser checks for keyboard selection, narrow layouts, direction, the single
+chevron, and form submission with JavaScript disabled.
+
+English is the default. `I18nProvider` accepts a locale, optional direction and
+partial app-supplied message catalog. `ThemeRoot` and portal adapters apply
+scoped language/direction; explicit component labels remain authoritative.
+Review the **Internationalization** stories for pseudolocalized and RTL examples.
+
+`DateTime` renders real instants in the browser's configured IANA time zone,
+resolving it after hydration with a stable initial placeholder. `CalendarDate`
+preserves date-only values across zones. Stored/API values and durations are
+unchanged. See [internationalization and browser time](docs/internationalization.md)
+for the catalog, native password labels, formatting helpers, SSR behavior and
+verification.

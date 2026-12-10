@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "../i18n.js";
 import { createContext, forwardRef, useContext, useId, useState } from "react";
 import type {
   AnchorHTMLAttributes,
@@ -26,21 +27,22 @@ export interface ConsoleShellProps extends Omit<
 export function ConsoleShell({
   brand,
   navigation,
-  navigationLabel = "Main navigation",
+  navigationLabel,
   header,
   headerActions,
   sidebarFooter,
-  mainLabel = "Main content",
+  mainLabel,
   children,
   className,
   ...props
 }: ConsoleShellProps) {
+  const { t, locale, direction } = useI18n();
   const [open, setOpen] = useState(false);
   const id = useId();
   return (
-    <div {...props} className={classes("a360-console", className)}>
+    <div lang={locale} dir={direction} {...props} className={classes("a360-console", className)}>
       <a className="a360-skip" href={`#${id}-main`}>
-        Skip to content
+        {t("navigation.skip")}
       </a>
       <header className="a360-topbar">
         <div className="a360-brand">{brand}</div>
@@ -49,17 +51,17 @@ export function ConsoleShell({
           className="a360-button a360-button--secondary a360-menu-toggle"
           aria-expanded={open}
           aria-controls={`${id}-sidebar`}
-          aria-label={open ? "Close navigation" : "Open navigation"}
+          aria-label={open ? t("navigation.close") : t("navigation.open")}
           onClick={() => setOpen(!open)}
         >
-          Menu
+          {t("navigation.menu")}
         </RegistryButton>
         <div className="a360-topbar-title">{header}</div>
         <div className="a360-actions">{headerActions}</div>
       </header>
       <aside id={`${id}-sidebar`} className="a360-sidebar" data-open={open}>
         <nav
-          aria-label={navigationLabel}
+          aria-label={navigationLabel ?? t("navigation.label")}
           onClick={(event) => {
             if ((event.target as HTMLElement).closest("a")) setOpen(false);
           }}
@@ -73,7 +75,7 @@ export function ConsoleShell({
       <main
         id={`${id}-main`}
         tabIndex={-1}
-        aria-label={mainLabel}
+        aria-label={mainLabel ?? t("navigation.main")}
         className="a360-main"
       >
         {children}

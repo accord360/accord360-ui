@@ -8,6 +8,7 @@ if (typeof window !== "undefined") {
     disconnect() {}
   }
   globalThis.ResizeObserver = ResizeObserverFixture;
+  HTMLElement.prototype.scrollIntoView ??= () => {};
   HTMLElement.prototype.hasPointerCapture ??= () => false;
   HTMLElement.prototype.setPointerCapture ??= () => {};
   HTMLElement.prototype.releasePointerCapture ??= () => {};

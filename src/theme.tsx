@@ -79,6 +79,50 @@ export const defaultPalettes: ThemePalette[] = [
       secondarySoft: "#164e63",
     },
   },
+{
+  "id": "amber",
+  "label": "Amber",
+  "light": {
+    "primary": "#92400e",
+    "primaryHover": "#78350f",
+    "primaryForeground": "#ffffff",
+    "primarySoft": "#fffbeb",
+    "secondary": "#78350f",
+    "secondaryForeground": "#ffffff",
+    "secondarySoft": "#fffbeb"
+  },
+  "dark": {
+    "primary": "#fcd34d",
+    "primaryHover": "#fde68a",
+    "primaryForeground": "#451a03",
+    "primarySoft": "#451a03",
+    "secondary": "#fde68a",
+    "secondaryForeground": "#451a03",
+    "secondarySoft": "#451a03"
+  }
+},
+{
+  "id": "slate",
+  "label": "Slate",
+  "light": {
+    "primary": "#334155",
+    "primaryHover": "#1e293b",
+    "primaryForeground": "#ffffff",
+    "primarySoft": "#f1f5f9",
+    "secondary": "#475569",
+    "secondaryForeground": "#ffffff",
+    "secondarySoft": "#f8fafc"
+  },
+  "dark": {
+    "primary": "#cbd5e1",
+    "primaryHover": "#e2e8f0",
+    "primaryForeground": "#0f172a",
+    "primarySoft": "#1e293b",
+    "secondary": "#e2e8f0",
+    "secondaryForeground": "#0f172a",
+    "secondarySoft": "#1e293b"
+  }
+},
 ];
 export interface PaletteContextValue {
   palette: string;

@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "../i18n.js";
 import { forwardRef } from "react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { Popover as PopoverPrimitive } from "radix-ui";
@@ -24,6 +25,7 @@ export const AppearancePicker = forwardRef<
   { label, title, hint, value, choices, onValueChange, className, ...props },
   ref,
 ) {
+  const { t, locale, direction } = useI18n();
   const { theme } = useTheme();
   const { palette, palettes } = usePalette();
   const selected = palettes.find((p) => p.id === palette)!;
@@ -46,6 +48,8 @@ export const AppearancePicker = forwardRef<
       </PopoverTrigger>
       <PopoverContent
         className="a360-theme-popover a360-root"
+        lang={locale}
+        dir={direction}
         data-accord-theme={theme}
         data-accord-palette={palette}
         style={paletteStyle(selected)}
@@ -68,9 +72,9 @@ export const AppearancePicker = forwardRef<
                 ? 0
                 : event.key === "End"
                   ? length - 1
-                  : ["ArrowRight", "ArrowDown"].includes(event.key)
+                  : (event.key === "ArrowDown" || event.key === (direction === "rtl" ? "ArrowLeft" : "ArrowRight"))
                     ? (index + 1) % length
-                    : ["ArrowLeft", "ArrowUp"].includes(event.key)
+                    : (event.key === "ArrowUp" || event.key === (direction === "rtl" ? "ArrowRight" : "ArrowLeft"))
                       ? (index + length - 1) % length
                       : null;
             if (next !== null) {
@@ -102,9 +106,9 @@ export const AppearancePicker = forwardRef<
         <PopoverPrimitive.Close asChild>
           <RegistryButton
             className="a360-theme-close"
-            aria-label="Close appearance"
+            aria-label={t("appearance.close")}
           >
-            Close
+            {t("close")}
           </RegistryButton>
         </PopoverPrimitive.Close>
       </PopoverContent>

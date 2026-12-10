@@ -1,6 +1,6 @@
 {
   "name": "@accord360/ui",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Shared accessible React components and console themes for Accord360 applications",
   "type": "module",
   "packageManager": "pnpm@10.33.0",
@@ -11,7 +11,9 @@
     "dist",
     "README.md",
     "THIRD_PARTY_NOTICES.md",
-    "LICENSE"
+    "LICENSE",
+    "docs/auth360-component-coverage.md",
+    "docs/internationalization.md"
   ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -29,7 +31,27 @@
       "import": "./dist/components/data-table.js"
     },
     "./theme.css": "./dist/theme.css",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./language-switcher": {
+      "types": "./dist/components/language-switcher.d.ts",
+      "import": "./dist/components/language-switcher.js"
+    },
+    "./secret-input": {
+      "types": "./dist/components/secret-input.d.ts",
+      "import": "./dist/components/secret-input.js"
+    },
+    "./i18n": {
+      "types": "./dist/i18n.d.ts",
+      "import": "./dist/i18n.js"
+    },
+    "./messages": {
+      "types": "./dist/lib/messages.d.ts",
+      "import": "./dist/lib/messages.js"
+    },
+    "./date-format": {
+      "types": "./dist/lib/date-format.d.ts",
+      "import": "./dist/lib/date-format.js"
+    }
   },
   "sideEffects": [
     "**/*.css"
@@ -46,13 +68,15 @@
     "verify:package": "pnpm pack:release && node scripts/verify-package.mjs",
     "ui:add": "node scripts/add-ui.mjs",
     "check:stories": "node scripts/check-stories.mjs",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "check:storybook:browser": "pnpm build && node scripts/check-storybook.mjs"
   },
   "peerDependencies": {
     "react": "^18.2.0 || ^19.0.0",
     "react-dom": "^18.2.0 || ^19.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.64.1",
     "@storybook/addon-a11y": "11.0.2",
     "@storybook/react-vite": "11.0.2",
     "@testing-library/react": "16.3.3",
@@ -75,7 +99,10 @@
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "lucide-react": "1.60.0",
+    "next-themes": "0.4.6",
     "radix-ui": "1.8.2",
+    "react-resizable-panels": "4.27.2",
+    "sonner": "2.0.8",
     "tailwind-merge": "3.7.3"
   },
   "license": "MIT"

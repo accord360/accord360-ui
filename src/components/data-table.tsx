@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "../i18n.js";
 
 import { flexRender, type RowData, type Table } from "@tanstack/react-table";
 import type { ReactNode } from "react";
@@ -22,8 +23,9 @@ export interface DataTableProps<TData extends RowData> {
 export function DataTable<TData extends RowData>({
   table,
   caption,
-  emptyMessage = "No results found.",
+  emptyMessage,
 }: DataTableProps<TData>) {
+  const {t}=useI18n();
   const rows = table.getRowModel().rows;
   const primarySort = table.getState().sorting[0];
 
@@ -91,7 +93,7 @@ export function DataTable<TData extends RowData>({
                 className="a360-table__empty"
                 colSpan={Math.max(1, table.getVisibleLeafColumns().length)}
               >
-                {emptyMessage}
+                {emptyMessage ?? t("table.empty")}
               </TableCell>
             </TableRow>
           )}
@@ -115,18 +117,19 @@ export function TablePagination<TData extends RowData>({
 }: {
   table: Table<TData>;
 }) {
+  const {t,formatNumber}=useI18n();
   const { pageIndex } = table.getState().pagination;
   const pageCount = table.getPageCount();
   const page = pageIndex + 1;
-  let pageStatus = `Page ${page}`;
-  if (pageCount === 0) pageStatus = "No pages";
-  if (pageCount > 0) pageStatus = `Page ${page} of ${pageCount}`;
+  let pageStatus = t("pagination.page", {page:formatNumber(page)});
+  if (pageCount === 0) pageStatus = t("pagination.empty");
+  if (pageCount > 0) pageStatus = t("pagination.status", {page:formatNumber(page),pages:formatNumber(pageCount)});
 
   return (
     <div
       className="a360-table-pagination"
       role="group"
-      aria-label="Table pagination"
+      aria-label={t("table.pagination")}
     >
       <span aria-live="polite">{pageStatus}</span>
       <Button
@@ -134,14 +137,14 @@ export function TablePagination<TData extends RowData>({
         onClick={() => table.previousPage()}
         disabled={!table.getCanPreviousPage()}
       >
-        Previous
+        {t("pagination.previous")}
       </Button>
       <Button
         variant="secondary"
         onClick={() => table.nextPage()}
         disabled={!table.getCanNextPage()}
       >
-        Next
+        {t("pagination.next")}
       </Button>
     </div>
   );

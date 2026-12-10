@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "../i18n.js";
 import { forwardRef, useEffect, useState } from "react";
 import type { HTMLAttributes } from "react";
 import {
@@ -45,6 +46,7 @@ export const ThemeRoot = forwardRef<HTMLDivElement, ThemeRootProps>(
     },
     ref,
   ) {
+    const {locale,direction}=useI18n();
     const [preference, setPreference] = useState(defaultTheme);
     const theme = controlledTheme ?? preference;
     if (!validPalettes(palettes))
@@ -101,6 +103,8 @@ export const ThemeRoot = forwardRef<HTMLDivElement, ThemeRootProps>(
       <ThemeContext.Provider value={{ theme, setTheme }}>
         <PaletteContext.Provider value={{ palette, setPalette, palettes }}>
           <div
+            lang={locale}
+            dir={direction}
             {...props}
             style={{ ...paletteStyle(selectedPalette), ...style }}
             data-accord-palette={palette}
