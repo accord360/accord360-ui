@@ -69,7 +69,7 @@
     "changeset:status": "changeset status",
     "version:packages": "changeset version",
     "build": "node scripts/build.mjs",
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.gallery.json",
+    "typecheck": "pnpm build && tsc --noEmit && tsc -p tsconfig.gallery.json",
     "test": "pnpm build && vitest run",
     "prepack": "pnpm build",
     "pack:release": "pnpm pack --pack-destination artifacts",

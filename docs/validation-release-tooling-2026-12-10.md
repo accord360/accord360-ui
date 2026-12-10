@@ -70,3 +70,25 @@ referenced nor inspected. No personal package write token is needed. Local
 registry reads/installations require a classic read:packages token supplied
 outside the repository. Generated builds, tarballs and local test logs stay
 ignored. The existing planning and validation notes remain as historical records.
+
+## Clean-checkout CI follow-up
+
+The first live main run ([48544865513](https://github.com/accord360/accord360-ui/actions/runs/48544865513))
+failed at `pnpm typecheck`: `examples/console.tsx` could not resolve the package's
+self-reference because its exported declarations live in generated `dist`.
+The earlier local checks had existing build output and missed this prerequisite.
+
+A fresh temporary clone of `7c4776377c3097cf12e44663c9da5d36a83c5f6e`, with a
+new frozen dependency install and no `dist`, reproduced the exact TS2307 error.
+`pnpm typecheck` now builds the package before both existing TypeScript checks,
+so the standalone entry point and CI share the required ordering. Public exports,
+component behavior and version are unchanged; an empty tooling changeset records
+the correction.
+
+Starting without build artifacts, the repaired sequence passed typecheck,
+all 58 tests, 211 canonical stories, Storybook build, clean pnpm/npm package
+verification, the non-publishing npm dry run and archive manifest recording.
+Both Chromium checks passed all 311 stories and their interaction/accessibility,
+locale/time-zone and no-JavaScript language scenarios. Workflow lint and diff
+checks also passed. No release/tag/package operation was performed by these
+local checks; the repaired main run is verified separately after pushing.
