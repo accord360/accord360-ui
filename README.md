@@ -203,3 +203,11 @@ The existing Release-published trigger is also supported. No personal package
 write token is needed. See the [maintainer release recipe](docs/releasing.md)
 for version preparation, manual/tag publication, registry authentication,
 prereleases and failure recovery.
+
+## Typography and page layout
+
+Import `@accord360/ui/theme.css` once. It includes Inter and Noto Sans Devanagari variable fonts and scoped landing styles. For typography alone import `@accord360/ui/typography.css`. Serve bundled WOFF2 files alongside the built CSS. Use `var(--a360-font)` outside ThemeRoot and inherit it in form controls. The landing wrapper `.a360-product-landing` aligns its header, main and footer. For dashboards, cap inner content at `var(--a360-content-max)` after reserving sidebar space and `var(--a360-console-gutter)` on both sides.
+
+Use `productPalettes` and `defaultPalette="accord360"` on a ThemeRoot with `data-product-ui=""` for the Accord360 surfaces. Native documents can set `data-theme` and `data-palette` on html. Use `a360-display` and `a360-body` within a ThemeRoot or `a360-dashboard` around page headers. The responsive font shorthands are `--a360-display`, `--a360-heading`, `--a360-body` and `--a360-dashboard-body`.
+
+Attach `useHeroSequence()` to an inline decorative SVG. Each `data-flight="start duration"` group contains a path and initially hidden `data-packet` group. Nest each `data-beat="start"` inside its own translated group. Timings are seconds within a single 4.6 second sequence. Leave the complete illustration visible in static markup for reduced motion.

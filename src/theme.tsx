@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext } from "react";
+import { createContext, useContext, useSyncExternalStore } from "react";
 export type Theme = "light" | "dark" | "system";
 export interface ThemeContextValue {
   theme: Theme;
@@ -168,4 +168,49 @@ export function paletteStyle(
           mode
       ] = value;
   return styles as import("react").CSSProperties;
+}
+
+// Accord360 Cloud Palette B, with darker teal for text on light surfaces.
+export const productPalettes: ThemePalette[] = [
+  {
+    id: "accord360",
+    label: "Accord360",
+    light: {
+      primary: "#305BF5",
+      primaryForeground: "#FFFFFF",
+      primaryHover: "#2448CF",
+      primarySoft: "#E9EFFF",
+      secondary: "#00796D",
+      secondaryForeground: "#FFFFFF",
+      secondarySoft: "#DCF9F6",
+    },
+    dark: {
+      primary: "#7297FF",
+      primaryForeground: "#06132B",
+      primaryHover: "#B6D6FF",
+      primarySoft: "#10264A",
+      secondary: "#22DFCC",
+      secondaryForeground: "#10264A",
+      secondarySoft: "#103942",
+    },
+  },
+  ...defaultPalettes,
+];
+
+
+function subscribeScheme(notify: () => void) {
+  if (!window.matchMedia) return () => {};
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
+  media.addEventListener("change", notify);
+  return () => media.removeEventListener("change", notify);
+}
+
+export function useDarkArtwork() {
+  const { theme } = useTheme();
+  const systemDark = useSyncExternalStore(
+    subscribeScheme,
+    () => window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false,
+    () => false,
+  );
+  return theme === "dark" || (theme === "system" && systemDark);
 }

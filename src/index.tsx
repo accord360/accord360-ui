@@ -20,7 +20,7 @@ export {
   type AppearancePickerProps as ThemeControlProps,
 } from "./components/appearance-picker.js";
 
-export { useTheme, usePalette, defaultPalettes } from "./theme.js";
+export { useTheme, usePalette, defaultPalettes, productPalettes, useDarkArtwork } from "./theme.js";
 export type {
   Theme,
   ThemeContextValue,
@@ -131,3 +131,5 @@ export type { I18nOptions, I18nValue, TextDirection, MessageKey, MessageOverride
 export { DateTime, CalendarDate, useBrowserTimeZone } from "./components/date-time.js";
 export type { DateTimeProps } from "./components/date-time.js";
 export { formatInstant, formatCalendarDate } from "./lib/date-format.js";
+
+export { useHeroSequence } from "./lib/use-hero-sequence.js";

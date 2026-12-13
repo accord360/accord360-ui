@@ -32,3 +32,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Self-hosted fonts
+
+Inter (Latin) and Noto Sans Devanagari (Devanagari) are unmodified variable WOFF2 subsets from `@fontsource-variable/inter` and `@fontsource-variable/noto-sans-devanagari` 5.3.2. Both use the SIL Open Font License 1.1. Their copyright and license texts ship in `dist/fonts/*-LICENSE.txt`.

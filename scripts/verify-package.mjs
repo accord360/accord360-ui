@@ -45,6 +45,17 @@ for (const name of ["ModeSwitcher", "ThemeSwitcher", "ThemeControl"]) assert.equ
 assert.match(markup,/data-slot="input"/);
 assert.match(markup,/data-slot="button"/);
 assert.match(readFileSync(import.meta.resolve('@accord360/ui/theme.css').replace('file://',''),'utf8'),/--a360-accent/);
+const typeCSS = new URL(import.meta.resolve('@accord360/ui/typography.css'));
+const typography = readFileSync(typeCSS, 'utf8');
+for (const name of ['inter-latin', 'noto-sans-devanagari-devanagari']) {
+  const path = './fonts/' + name + '-wght-normal.woff2';
+  assert.ok(typography.includes(path));
+  assert.equal(readFileSync(new URL(path, typeCSS)).toString('ascii',0,4), 'wOF2');
+}
+for (const family of ['inter', 'noto-sans-devanagari']) {
+  assert.match(readFileSync(new URL('./fonts/' + family + '-LICENSE.txt', typeCSS), 'utf8'), /OPEN FONT LICENSE/i);
+}
+assert.ok(shared.productPalettes.some(p => p.id === 'accord360'));
 console.log('Tarball consumer SSR, named exports, and CSS resolution passed');`);
 execFileSync('node', ['smoke.mjs'], { cwd: directory, stdio: 'inherit' });
 writeFileSync(join(directory, 'consumer.tsx'), `import { Button, FormField, TextField, ThemeRoot, ThemeSwitcher, Tabs, TabsList, TabsTrigger, TabsContent, useTheme, type Theme, type ButtonProps, type ThemeSwitcherProps, type TabsProps } from '@accord360/ui';

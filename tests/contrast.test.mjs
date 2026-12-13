@@ -30,3 +30,21 @@ test('system dark palette stays identical to explicit dark', () => {
   const system = css.split('.a360-root[data-accord-theme="system"] {')[1].split('}')[0].trim().replace(/^    /gm, '  ');
   assert.equal(system, explicit);
 });
+
+test('Accord360 product text and controls stay readable on the shared light and dark surfaces', async () => {
+  const { productPalettes } = await import('../dist/theme.js');
+  const palette = productPalettes.find(item => item.id === 'accord360');
+  const shared = css.split('/* Shared product surfaces')[1];
+  const surfaces = [...shared.matchAll(/--a360-([\w-]+): light-dark\(([^,]+), ([^)]+)\)/g)];
+  for (const [mode, index] of [['light', 2], ['dark', 3]]) {
+    const values = Object.fromEntries(surfaces.map(entry => [entry[1], entry[index] === 'white' ? '#ffffff' : entry[index]]));
+    const {primary, primaryForeground, primaryHover} = palette[mode];
+    for (const background of ['surface', 'canvas', 'muted-surface']) {
+      for (const text of ['text', 'muted']) assert.ok(ratio(values[text], values[background]) >= 4.5);
+      assert.ok(ratio(values['control-border'], values[background]) >= 3);
+      assert.ok(ratio(primary, values[background]) >= 3);
+    }
+    assert.ok(ratio(primaryForeground, primary) >= 4.5);
+    assert.ok(ratio(primaryForeground, primaryHover) >= 4.5);
+  }
+});

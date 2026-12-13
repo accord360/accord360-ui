@@ -1,3 +1,6 @@
+@import "./typography.css";
+@import "./landing.css";
+
 /* Import once at the app entry point. Tokens are scoped; no global reset. */
 
 .a360-root {
@@ -33,7 +36,6 @@
   --a360-space-6: 2rem;
   --a360-sidebar-width: 16rem;
   --a360-topbar-height: 4.5rem;
-  --a360-font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --a360-font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
   font-family: var(--a360-font);
   font-size: 1rem;
@@ -493,4 +495,18 @@ body:has(.a360-root[data-slot="sheet-content"])>[data-slot="sheet-overlay"] { po
 .a360-theme-trigger:disabled { opacity:.5; cursor:not-allowed; }
 @media (prefers-reduced-motion: no-preference) {
   .a360-appearance-chevron { transition:transform .15s; }
+}
+
+/* Shared product surfaces for ThemeRoot and native identity documents. */
+.a360-root[data-accord-theme][data-product-ui],
+.a360-root.a360-theme-popover[data-accord-theme],
+html[data-theme][data-palette] {
+  --a360-canvas: light-dark(#f7faff, #061024);
+  --a360-surface: light-dark(white, #0c1b35);
+  --a360-muted-surface: light-dark(#eaf1fc, #152e54);
+  --a360-text: light-dark(#10264a, #f4f8ff);
+  --a360-muted: light-dark(#455d7c, #afc2df);
+  --a360-border: light-dark(#d3def0, #20385b);
+  --a360-control-border: light-dark(#72829c, #758bad);
+  --a360-focus: var(--a360-accent);
 }

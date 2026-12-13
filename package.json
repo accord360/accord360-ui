@@ -1,6 +1,6 @@
 {
   "name": "@accord360/ui",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Shared accessible React components and console themes for Accord360 applications",
   "repository": {
     "type": "git",
@@ -38,6 +38,7 @@
       "types": "./dist/components/data-table.d.ts",
       "import": "./dist/components/data-table.js"
     },
+    "./typography.css": "./dist/typography.css",
     "./theme.css": "./dist/theme.css",
     "./package.json": "./package.json",
     "./language-switcher": {
@@ -111,6 +112,7 @@
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "lucide-react": "1.60.0",
+    "motion": "14.6.0",
     "next-themes": "0.4.6",
     "radix-ui": "1.8.2",
     "react-resizable-panels": "4.27.2",
