@@ -133,3 +133,4 @@ export type { DateTimeProps } from "./components/date-time.js";
 export { formatInstant, formatCalendarDate } from "./lib/date-format.js";
 
 export { useHeroSequence } from "./lib/use-hero-sequence.js";
+export * from "./components/header-actions.js";
