@@ -40,7 +40,8 @@ assert.equal(typeof useAppForm,'function');assert.equal(typeof DataTable,'functi
 const markup=renderToString(h(ThemeRoot,null,h(FormField,{label:'Name'},h(TextField)),h(Button,null,'Save'),h(ThemeSwitcher),h(Tabs,{defaultValue:'build'},h(TabsList,{'aria-label':'Editor'},h(TabsTrigger,{value:'build'},'Build'),h(TabsTrigger,{value:'preview'},'Preview')),h(TabsContent,{value:'build'},'Editor'),h(TabsContent,{value:'preview'},'Preview'))));
 assert.equal(typeof useTheme,'function');
 assert.match(markup,/role="tablist"/);
-assert.match(markup,/Color palette/);
+assert.match(markup,/Appearance/);
+for (const name of ["ModeSwitcher", "ThemeSwitcher", "ThemeControl"]) assert.equal(shared[name], shared.AppearancePicker);
 assert.match(markup,/data-slot="input"/);
 assert.match(markup,/data-slot="button"/);
 assert.match(readFileSync(import.meta.resolve('@accord360/ui/theme.css').replace('file://',''),'utf8'),/--a360-accent/);

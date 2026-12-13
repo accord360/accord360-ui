@@ -36,13 +36,13 @@ Accord360 adapters map existing props and scoped styling onto registry structure
 
 ```tsx
 import {
-  ThemeRoot, ModeSwitcher, Button, FormField, TextField,
+  ThemeRoot, AppearancePicker, Button, FormField, TextField,
   Tabs, TabsList, TabsTrigger, TabsContent,
 } from '@accord360/ui';
 import '@accord360/ui/theme.css';
 
 <ThemeRoot defaultTheme="system" storageKey="application-theme">
-  <ModeSwitcher label="Appearance" />
+  <AppearancePicker />
   <Tabs defaultValue="build">
     <TabsList aria-label="Template editor">
       <TabsTrigger value="build">Build</TabsTrigger>
@@ -54,7 +54,8 @@ import '@accord360/ui/theme.css';
 </ThemeRoot>
 ```
 
-ModeSwitcher uses an Auth360-inspired appearance popover with System, Light and Dark choices, keyboard selection and focus return. ThemeRoot follows the operating system in System mode; mode persistence is opt-in through storageKey. ThemeControl is a thin compatibility alias of ModeSwitcher. The legacy native mode selector has been removed.
+AppearancePicker combines Dark mode and Accent in one popover.
+
 
 All intended public controls are exported from the central index. Existing names keep their props; colliding raw registry components use Registry-prefixed names (for example RegistryButton, RegistryCard and RegistryTabs). Input, Label, Badge, Popover parts, RadioGroup parts, Card parts, DataTable, TablePagination and useAppForm are available centrally. Existing `@accord360/ui/form` and `/table` imports remain compatible through export-map entries pointing directly at the compiled canonical modules. Their runtime dependencies are declared by the package.
 
@@ -72,19 +73,23 @@ Normal tests build the package and run Vitest. Interaction tests use jsdom; reta
 
 `pnpm pack:release` creates a versioned artifact under artifacts. `verify:package` checks fresh pnpm/npm installs, declarations, public imports, compatibility subpaths, CSS, LICENSE and third-party notices. Nothing is published automatically. Relay360 consumes this tarball using its existing update:ui importer, never source aliases or copied theme files.
 
-## Independent modes and palettes
-
-`ModeSwitcher` selects Light, Dark or System. `ThemeSwitcher` selects a palette's primary and secondary accents without changing mode. Relay360 consumes only ModeSwitcher and keeps the default Emerald palette. ThemeRoot accepts `palettes`, `defaultPalette`, controlled `palette`/`onPaletteChange`, and a separate `paletteStorageKey`. Palette options have an id, label, and light/dark token sets (primary, primaryForeground, primaryHover, primarySoft, secondary, secondaryForeground, secondarySoft), validated as hex colors. The included Indigo-and-cyan alternative passes the text/accent contrast checks in both modes.
+## Appearance
 
 ```tsx
-import {ThemeRoot, ModeSwitcher, ThemeSwitcher, defaultPalettes} from '@accord360/ui';
-<ThemeRoot palettes={defaultPalettes} storageKey="app-mode" paletteStorageKey="app-palette">
-  <ModeSwitcher />
-  <ThemeSwitcher />
+import { ThemeRoot, AppearancePicker } from '@accord360/ui';
+
+<ThemeRoot storageKey="app-mode" paletteStorageKey="app-palette">
+  <AppearancePicker />
 </ThemeRoot>
 ```
 
-ThemeSwitcher now has the requested palette semantics. The old native mode-selector implementation, export and story were removed at the user's direction. Providers/hooks are non-visual code; NavGroup remains a semantic navigation grouping that hosts registry-backed NavItem links, with no artificial interactive primitive. Other custom controls use canonical registry constituents: button/card/badge adapters, semantic fields/native selects, tables, popover/radio mode and palette pickers, navigation links, page-header parts and the console menu button.
+The picker follows the device when the root uses System. The switch selects
+Light or Dark explicitly. Accent changes only the palette. Pass custom
+`palettes` or control the root with `theme`, `palette`, `onThemeChange`
+and `onPaletteChange`. Emerald is the default accent.
+
+`ModeSwitcher`, `ThemeSwitcher` and `ThemeControl` are compatibility aliases.
+Replace side-by-side switchers with one `AppearancePicker`.
 
 ## Auth360 component review (0.5.0)
 

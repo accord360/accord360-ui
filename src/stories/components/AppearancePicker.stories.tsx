@@ -1,1 +1,27 @@
-import type {Meta,StoryObj} from '@storybook/react-vite';import {useState} from 'react';import {AppearancePicker} from '../../components/appearance-picker.js';import {ThemeRoot} from '../../index.js';const meta:Meta<typeof AppearancePicker>={title:'Internal/AppearancePicker',component:AppearancePicker};export default meta;function Demo(){const [value,setValue]=useState('one');return <ThemeRoot><AppearancePicker label='Choose option' title='Options' hint='Shared picker composition' value={value} onValueChange={setValue} choices={[{value:'one',label:'One'},{value:'two',label:'Two'}]}/></ThemeRoot>};export const Default:StoryObj={render:()=> <Demo/>};
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { AppearancePicker, ThemeRoot } from "../../index.js";
+
+const preview = { display: "flex", justifyContent: "flex-end", paddingInline: "clamp(16px, 12vw, 160px)", boxSizing: "border-box" as const, alignItems: "flex-start", paddingBlock: 40, minHeight: "100vh" };
+
+const meta = {
+  title: "Accord360/AppearancePicker",
+  component: AppearancePicker,
+  parameters: { layout: "fullscreen" },
+} satisfies Meta<typeof AppearancePicker>;
+export default meta;
+
+export const Default: StoryObj = {
+  render: () => (
+    <ThemeRoot style={preview} storageKey="storybook-mode" paletteStorageKey="storybook-palette">
+      <AppearancePicker />
+    </ThemeRoot>
+  ),
+};
+
+export const Dark: StoryObj = {
+  render: () => (
+    <ThemeRoot style={preview} defaultTheme="dark">
+      <AppearancePicker />
+    </ThemeRoot>
+  ),
+};

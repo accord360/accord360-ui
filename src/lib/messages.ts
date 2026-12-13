@@ -1,6 +1,7 @@
 /** English defaults are also the type-safe, app-overridable message catalog. */
 export const englishMessages = {
   'appearance.label': 'Appearance', 'appearance.title': 'Color mode',
+  'appearance.darkMode': 'Dark mode', 'appearance.accent': 'Accent',
   'appearance.hint': 'System follows your device appearance.',
   'mode.system': 'System', 'mode.light': 'Light', 'mode.dark': 'Dark',
   'palette.label': 'Color palette', 'palette.hint': 'Primary and secondary accents. Light/dark mode stays unchanged.',

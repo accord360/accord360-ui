@@ -7,16 +7,18 @@ export * from "./components/navigation.js";
 export * from "./components/page-header.js";
 export * from "./components/console-shell.js";
 export * from "./components/theme-root.js";
-export * from "./components/theme-switcher.js";
 export * from "./components/accord-tabs.js";
+// Compatibility names resolve to the same control.
 export {
-  ModeSwitcher,
-  ModeSwitcher as ThemeControl,
-} from "./components/mode-switcher.js";
-export type {
-  ModeSwitcherProps,
-  ModeSwitcherProps as ThemeControlProps,
-} from "./components/mode-switcher.js";
+  AppearancePicker,
+  AppearancePicker as ModeSwitcher,
+  AppearancePicker as ThemeSwitcher,
+  AppearancePicker as ThemeControl,
+  type AppearancePickerProps,
+  type AppearancePickerProps as ModeSwitcherProps,
+  type AppearancePickerProps as ThemeSwitcherProps,
+  type AppearancePickerProps as ThemeControlProps,
+} from "./components/appearance-picker.js";
 
 export { useTheme, usePalette, defaultPalettes } from "./theme.js";
 export type {

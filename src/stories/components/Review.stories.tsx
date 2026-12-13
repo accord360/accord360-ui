@@ -9,7 +9,7 @@ type Story=StoryObj;
 function Review() {
  const [tab,setTab]=useState('controls');
  return <main style={{maxWidth:1120,margin:'0 auto',padding:'clamp(16px,4vw,48px)'}}>
-  <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:20,flexWrap:'wrap',marginBottom:32}}><div><p style={{fontSize:12,letterSpacing:2,color:'var(--a360-accent)',fontWeight:700}}>ACCORD360 / COMPONENT REVIEW</p><h1 style={{margin:'8px 0',fontSize:'clamp(28px,4vw,40px)',letterSpacing:'-.04em'}}>Shared building blocks.</h1><p className="a360-hint">Reusable controls drawn from the Auth360 inventory. All examples use fictional data.</p></div><div className="a360-actions"><U.ModeSwitcher /><U.ThemeSwitcher /></div></div>
+  <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:20,flexWrap:'wrap',marginBottom:32}}><div><p style={{fontSize:12,letterSpacing:2,color:'var(--a360-accent)',fontWeight:700}}>ACCORD360 / COMPONENT REVIEW</p><h1 style={{margin:'8px 0',fontSize:'clamp(28px,4vw,40px)',letterSpacing:'-.04em'}}>Shared building blocks.</h1><p className="a360-hint">Reusable controls drawn from the Auth360 inventory. All examples use fictional data.</p></div><div className="a360-actions"><U.AppearancePicker /></div></div>
   <U.ConsoleBreadcrumb items={[{label:'Library',href:'#library'},{label:'Shared component review'}]} />
   <U.Tabs value={tab} onValueChange={setTab} style={{marginTop:24}}><U.TabsList aria-label="Review sections"><U.TabsTrigger value="controls">Controls & forms</U.TabsTrigger><U.TabsTrigger value="feedback">Feedback & actions</U.TabsTrigger><U.TabsTrigger value="layout">Navigation & layout</U.TabsTrigger></U.TabsList>
   <U.TabsContent value="controls"><div className="review-grid">

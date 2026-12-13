@@ -3,10 +3,10 @@ import {render,screen,waitFor,fireEvent,act} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {renderToString,renderToStaticMarkup} from 'react-dom/server';
 import {hydrateRoot} from 'react-dom/client';
-import {I18nProvider,createI18n,ThemeRoot,ModeSwitcher,ThemeSwitcher,CopyValue,ProviderButton,Pagination,PaginationNext,PaginationPrevious,Dialog,DialogTrigger,DialogContent,DialogTitle,DialogDescription,SidebarAccount,DateTime,CalendarDate,formatInstant,formatCalendarDate} from '../dist/index.js';
+import {I18nProvider,createI18n,ThemeRoot,ModeSwitcher,CopyValue,ProviderButton,Pagination,PaginationNext,PaginationPrevious,Dialog,DialogTrigger,DialogContent,DialogTitle,DialogDescription,SidebarAccount,DateTime,CalendarDate,formatInstant,formatCalendarDate} from '../dist/index.js';
 import {SecretInput,secretVisibilityScript} from '@accord360/ui/secret-input';
 import {createI18n as nativeI18n} from '@accord360/ui/messages';
-const messages={ 'appearance.label':'Présentation', 'appearance.title':'Mode de couleur', 'mode.dark':'Sombre', 'close':'Fermer', 'appearance.close':'Fermer la présentation', 'copy.label':'Copier {label}', 'copy.copied':'Copié', 'provider.continue':'Continuer avec {name}', 'pagination.previous':'Précédent', 'pagination.next':'Suivant', 'pagination.previousLabel':'Page précédente', 'pagination.nextLabel':'Page suivante', 'account.signOut':'Déconnexion' };
+const messages={ 'appearance.label':'Présentation', 'appearance.title':'Mode de couleur', 'appearance.darkMode':'Sombre', 'close':'Fermer', 'appearance.close':'Fermer la présentation', 'copy.label':'Copier {label}', 'copy.copied':'Copié', 'provider.continue':'Continuer avec {name}', 'pagination.previous':'Précédent', 'pagination.next':'Suivant', 'pagination.previousLabel':'Page précédente', 'pagination.nextLabel':'Page suivante', 'account.signOut':'Déconnexion' };
 
 test('English remains the default; catalog overrides are request-local and interpolate as text',()=>{
  const english=createI18n();const french=createI18n({locale:'fr-FR',messages});
@@ -19,16 +19,17 @@ test('English remains the default; catalog overrides are request-local and inter
 test('translated mode picker includes accessible names, fallback messages and local direction on its portal',async()=>{
  const user=userEvent.setup();render(<I18nProvider locale="fr-FR" direction="rtl" messages={messages}><ThemeRoot><ModeSwitcher /></ThemeRoot></I18nProvider>);
  await user.click(screen.getByRole('button',{name:'Présentation'}));
- const radio=screen.getByRole('radio',{name:'Sombre'});expect(radio.closest('.a360-root')?.getAttribute('dir')).toBe('rtl');
- expect(radio.closest('.a360-root')?.getAttribute('lang')).toBe('fr-FR');
- screen.getByRole('radio',{name:'System'}).focus();await user.keyboard('{ArrowLeft}');
- expect(screen.getByRole('radio',{name:'Light'}).getAttribute('aria-checked')).toBe('true');
- expect(screen.getByRole('button',{name:'Fermer la présentation'}).textContent).toBe('Fermer');
+ const toggle=screen.getByRole('switch',{name:'Sombre'});
+ expect(toggle.closest('.a360-root')?.getAttribute('dir')).toBe('rtl');
+ expect(toggle.closest('.a360-root')?.getAttribute('lang')).toBe('fr-FR');
+ screen.getByRole('combobox',{name:'Accent'});
+ await user.keyboard('{Escape}');
+ expect(document.activeElement).toBe(screen.getByRole('button',{name:'Présentation'}));
 });
 test('caller-provided labels and custom palette names retain priority over defaults',async()=>{
  const user=userEvent.setup();const custom={id:'custom',label:'App-owned palette',light:{primary:'#176342',primaryForeground:'#ffffff',primaryHover:'#104c32',primarySoft:'#e1f1e7',secondary:'#19251e',secondaryForeground:'#ffffff',secondarySoft:'#ffffff'},dark:{primary:'#7addaa',primaryForeground:'#10251a',primaryHover:'#a1e9c3',primarySoft:'#203e2e',secondary:'#edf4ef',secondaryForeground:'#18221c',secondarySoft:'#18221c'}};
- render(<I18nProvider messages={messages}><ThemeRoot palettes={[custom]}><ModeSwitcher label="Explicit appearance" /><ThemeSwitcher /></ThemeRoot></I18nProvider>);
- screen.getByRole('button',{name:'Explicit appearance'});await user.click(screen.getByRole('button',{name:'Color palette'}));screen.getByRole('radio',{name:'App-owned palette'});
+ render(<I18nProvider messages={messages}><ThemeRoot palettes={[custom]}><ModeSwitcher label="Explicit appearance" /></ThemeRoot></I18nProvider>);
+ await user.click(screen.getByRole('button',{name:'Explicit appearance'}));screen.getByRole('option',{name:'App-owned palette'});
 });
 test('provider buttons, pagination, account and dialog close controls share the catalog',async()=>{
  const user=userEvent.setup();render(<I18nProvider locale="fr-FR" messages={messages}><ThemeRoot><ProviderButton name="Example" /><Pagination><PaginationPrevious href="#previous" /><PaginationNext href="#next" /></Pagination><SidebarAccount name="Jordan" accountHref="#account" signOutHref="#logout" /><Dialog><DialogTrigger>Open example</DialogTrigger><DialogContent className="a360-root"><DialogTitle>Example</DialogTitle><DialogDescription>App-owned description.</DialogDescription></DialogContent></Dialog></ThemeRoot></I18nProvider>);

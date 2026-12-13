@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import {
   ThemeRoot,
   ModeSwitcher as ThemeControl,
+  AppearancePicker,
   ThemeSwitcher,
   defaultPalettes,
   Tabs,
@@ -13,70 +14,23 @@ import {
   TextField,
 } from "../dist/index.js";
 beforeEach(() => localStorage.clear());
-test("appearance modes have accessible names, persist selection and restore it on remount", async () => {
+test("compatibility imports use one picker with exactly two controls", async () => {
   const user = userEvent.setup();
-  let view = render(
-    <ThemeRoot storageKey="unit-theme">
-      <ThemeControl />
-    </ThemeRoot>,
-  );
-  await user.click(screen.getByRole("button", { name: "Appearance" }));
-  expect(
-    screen.getAllByRole("radio").map((el) => el.getAttribute("aria-label")),
-  ).toEqual(["System", "Light", "Dark"]);
-  for (const mode of ["Dark", "Light", "System"]) {
-    await user.click(screen.getByRole("radio", { name: mode }));
-    expect(
-      view.container
-        .querySelector(".a360-root")
-        ?.getAttribute("data-accord-theme"),
-    ).toBe(mode.toLowerCase());
-    expect(localStorage.getItem("unit-theme")).toBe(mode.toLowerCase());
-  }
-  await user.keyboard("{Escape}");
-  expect(document.activeElement).toBe(
-    screen.getByRole("button", { name: "Appearance" }),
-  );
-  view.unmount();
-  localStorage.setItem("unit-theme", "dark");
-  view = render(
-    <ThemeRoot storageKey="unit-theme">
-      <ThemeControl />
-    </ThemeRoot>,
-  );
-  expect(
-    view.container
-      .querySelector(".a360-root")
-      ?.getAttribute("data-accord-theme"),
-  ).toBe("dark");
-});
-test("keyboard mode navigation selects the focused mode and Escape returns focus", async () => {
-  const user = userEvent.setup();
-  render(
-    <ThemeRoot>
-      <ThemeControl />
-    </ThemeRoot>,
-  );
+  expect(ThemeControl).toBe(AppearancePicker);
+  expect(ThemeSwitcher).toBe(AppearancePicker);
+  const view = render(<ThemeRoot><AppearancePicker /></ThemeRoot>);
   await user.tab();
   await user.keyboard("{Enter}");
-  screen.getByRole("radio", { name: "System" }).focus();
-  await user.keyboard("{ArrowRight}");
-  expect(
-    screen.getByRole("radio", { name: "Light" }).getAttribute("aria-checked"),
-  ).toBe("true");
-  await user.keyboard("{End}");
-  expect(
-    screen.getByRole("radio", { name: "Dark" }).getAttribute("aria-checked"),
-  ).toBe("true");
-  await user.keyboard("{Home}");
-  expect(
-    screen.getByRole("radio", { name: "System" }).getAttribute("aria-checked"),
-  ).toBe("true");
+  const panel = screen.getByRole("dialog", { name: "Appearance" });
+  expect(panel.querySelectorAll("button,select,input")).toHaveLength(2);
+  expect(document.activeElement).toBe(screen.getByRole("switch"));
+  await user.tab();
+  expect(document.activeElement).toBe(screen.getByRole("combobox"));
   await user.keyboard("{Escape}");
-  expect(document.activeElement).toBe(
-    screen.getByRole("button", { name: "Appearance" }),
-  );
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Appearance" }));
+  expect(view.container.querySelector(".a360-root")?.getAttribute("data-accord-theme")).toBe("system");
 });
+
 test("disabled appearance trigger cannot expose the mode picker", async () => {
   const user = userEvent.setup();
   render(
@@ -140,31 +94,20 @@ test("central exports and compatibility subpaths resolve to canonical modules", 
     expect(root).toHaveProperty(name);
 });
 
-test("palette selection persists separately and does not change Light/Dark/System mode", async () => {
+test("changing accent keeps the system preference until explicitly toggled", async () => {
   const user = userEvent.setup();
-  const view = render(
-    <ThemeRoot
-      defaultTheme="dark"
-      storageKey="mode"
-      paletteStorageKey="palette"
-    >
-      <ThemeControl />
-      <ThemeSwitcher />
-    </ThemeRoot>,
-  );
-  await user.click(screen.getByRole("button", { name: "Color palette" }));
-  await user.click(screen.getByRole("radio", { name: "Indigo and cyan" }));
-  const root = view.container.querySelector(".a360-root")!;
-  expect(root.getAttribute("data-accord-palette")).toBe("indigo");
-  expect(root.getAttribute("data-accord-theme")).toBe("dark");
-  expect(localStorage.getItem("palette")).toBe("indigo");
-  expect(localStorage.getItem("mode")).toBeNull();
-  await user.keyboard("{Escape}");
+  render(<ThemeRoot storageKey="mode" paletteStorageKey="palette"><AppearancePicker /></ThemeRoot>);
   await user.click(screen.getByRole("button", { name: "Appearance" }));
-  await user.click(screen.getByRole("radio", { name: "System" }));
-  expect(root.getAttribute("data-accord-palette")).toBe("indigo");
-  expect(localStorage.getItem("mode")).toBe("system");
+  await user.selectOptions(screen.getByRole("combobox"), "indigo");
+  expect(localStorage.getItem("mode")).toBeNull();
+  expect(localStorage.getItem("palette")).toBe("indigo");
+  const toggle = screen.getByRole("switch");
+  await user.click(toggle);
+  await user.click(toggle);
+  expect(localStorage.getItem("mode")).toBe("light");
+  expect(localStorage.getItem("palette")).toBe("indigo");
 });
+
 test("configured palettes validate colors and an alternate palette keeps usable contrast", () => {
   const luminance = (color: string) => {
     const channels = [1, 3, 5]
@@ -216,11 +159,39 @@ test("controlled mode remains authoritative while requesting a change", async ()
     </ThemeRoot>,
   );
   await user.click(screen.getByRole("button", { name: "Appearance" }));
-  await user.click(screen.getByRole("radio", { name: "Dark" }));
+  await user.click(screen.getByRole("switch", { name: "Dark mode" }));
   expect(requested).toEqual(["dark"]);
   expect(
     view.container
       .querySelector(".a360-root")
       ?.getAttribute("data-accord-theme"),
   ).toBe("light");
+});
+
+test("combined picker keeps mode and accent independent and restores focus", async () => {
+  const user = userEvent.setup();
+  const picker = (
+    <ThemeRoot storageKey="mode" paletteStorageKey="accent" defaultTheme="light">
+      <AppearancePicker />
+    </ThemeRoot>
+  );
+  const view = render(picker);
+  const trigger = screen.getByRole("button", { name: "Appearance" });
+  await user.click(trigger);
+  const toggle = screen.getByRole("switch", { name: "Dark mode" });
+  toggle.focus();
+  await user.keyboard(" ");
+  expect(toggle.getAttribute("aria-checked")).toBe("true");
+  const accent = screen.getByRole("combobox", { name: "Accent" });
+  await user.selectOptions(accent, "indigo");
+  expect(localStorage.getItem("mode")).toBe("dark");
+  expect(localStorage.getItem("accent")).toBe("indigo");
+  expect(screen.getByRole("dialog").getAttribute("data-accord-palette")).toBe("indigo");
+  await user.keyboard("{Escape}");
+  expect(document.activeElement).toBe(trigger);
+  view.unmount();
+  render(picker);
+  await user.click(screen.getByRole("button", { name: "Appearance" }));
+  expect(screen.getByRole("switch").getAttribute("aria-checked")).toBe("true");
+  expect((screen.getByRole("combobox") as HTMLSelectElement).value).toBe("indigo");
 });
