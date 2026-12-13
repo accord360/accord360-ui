@@ -1,6 +1,6 @@
 {
   "name": "@accord360/ui",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Shared accessible React components and console themes for Accord360 applications",
   "repository": {
     "type": "git",
