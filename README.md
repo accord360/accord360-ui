@@ -168,7 +168,7 @@ locale and preserve the other host-owned fields. Do not nest this form in a
 credential form.
 
 Build a local artifact with `pnpm verify:package` (or `pnpm pack:release` after
-verification): `artifacts/accord360-ui-0.5.0.tgz`. Refresh the consumer's existing
+verification): `artifacts/accord360-ui-0.6.0.tgz`. Refresh the consumer's existing
 versioned tarball dependency and lockfile using its normal importer. No source
 alias, copied control, or publication is needed.
 After building Storybook, `node scripts/check-language-switcher.mjs` runs focused

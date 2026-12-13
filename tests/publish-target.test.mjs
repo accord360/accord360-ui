@@ -5,6 +5,7 @@ import { resolvePublishTarget } from '../scripts/resolve-publish-target.mjs';
 import { publicationRequired } from '../scripts/check-publication-state.mjs';
 
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+const otherVersion = pkg.version === '1.0.0' ? '2.0.0' : '1.0.0';
 const commit = 'a'.repeat(40);
 const main = 'b'.repeat(40);
 const annotation = 'c'.repeat(40);
@@ -62,14 +63,14 @@ test('missing tags, invalid versions, foreign commits and cyclic annotations fai
   cyclic.data[`${base}/git/tags/${annotation}`].object = { type: 'tag', sha: annotation };
   await expect(resolvePublishTarget({ tag: cyclic.tag, event: 'workflow_dispatch' }, cyclic.get)).rejects.toThrow(/cyclic/);
   const mismatch = fixture();
-  mismatch.data[`${base}/contents/package.json?ref=${commit}`].content = Buffer.from(JSON.stringify({ ...pkg, version: '0.6.0' })).toString('base64');
+  mismatch.data[`${base}/contents/package.json?ref=${commit}`].content = Buffer.from(JSON.stringify({ ...pkg, version: otherVersion })).toString('base64');
   await expect(resolvePublishTarget({ tag: mismatch.tag, event: 'workflow_dispatch' }, mismatch.get)).rejects.toThrow(/package.json version/);
 });
 
 test('legacy release events require matching published metadata and prerelease classification', async () => {
   const good = fixture();
   await expect(resolvePublishTarget({ tag: good.tag, event: 'release', expectedCommit: commit, releaseId: '123' }, good.get)).resolves.toHaveProperty('release_commit', commit);
-  for (const release of [{ draft: true }, { published_at: null }, { id: 456 }, { prerelease: true }, { tag_name: 'v0.6.0' }]) {
+  for (const release of [{ draft: true }, { published_at: null }, { id: 456 }, { prerelease: true }, { tag_name: `v${otherVersion}` }]) {
     const f = fixture({ release });
     await expect(resolvePublishTarget({ tag: f.tag, event: 'release', expectedCommit: commit, releaseId: '123' }, f.get)).rejects.toThrow();
   }
